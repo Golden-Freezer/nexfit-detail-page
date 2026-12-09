@@ -66,10 +66,7 @@ python scripts/select_sections.py propose products/<상품> output/<상품>
       "section": "hook_3step",
       "candidates": [
         "hook_3step.center-bleed",
-        {
-          "id": "hook_3step.overlay-bottom-left",
-          "needs_images": 1
-        }
+        "hook_3step.overlay-bottom-left"
       ],
       "surfaces": [
         "W",
@@ -143,18 +140,14 @@ python scripts/select_sections.py propose products/<상품> output/<상품>
 11. 섹션별 템플릿을 고른다.
     1. 각 `sections` 항목을 위에서 아래로 본다.
     2. `candidates`에 나온 템플릿만 고른다.
-    3. 문자열 후보는 그 값을 그대로 쓴다.
-    4. 객체 후보는 `id` 값을 템플릿으로 쓴다.
-    5. 객체의 `needs_images`는 더 필요한 이미지 수다.
-    6. 이미지가 부족하면 4단계에서 만들 수 있는지 판단한다.
-    7. 만들 수 없으면 판매자 사진으로 채울 수 있는 후보를 고른다.
-    8. 각 후보의 슬롯을 `templates/index.json`에서 확인한다.
-    9. 필수 사진 수와 가진 사진 수를 비교한다.
-    10. 필수 사실 수와 `research.json`의 사실 수를 비교한다.
-    11. 상품을 잘 보여 주는 구도를 고른다.
-    12. 바로 앞 섹션과 열 수, 사진 위치, 정렬이 겹치는지 본다.
-    13. 목록 앞쪽에 있다는 이유로 고르지 않는다.
-    14. 후보 밖 템플릿은 사용자가 분명히 원할 때만 쓴다.
+    3. 후보 값을 템플릿 id로 그대로 쓴다.
+    4. 이미지 칸은 4단계에서 모두 새로 만든다. 판매자 사진 수는 고르는 기준이 아니다.
+    5. 각 후보의 슬롯을 `templates/index.json`에서 확인한다.
+    6. 필수 사실 수와 `research.json`의 사실 수를 비교한다.
+    7. 상품을 잘 보여 주는 구도를 고른다.
+    8. 바로 앞 섹션과 열 수, 사진 위치, 정렬이 겹치는지 본다.
+    9. 목록 앞쪽에 있다는 이유로 고르지 않는다.
+    10. 후보 밖 템플릿은 사용자가 분명히 원할 때만 쓴다.
 
 12. 바탕을 고른다.
     1. 후보 항목의 `surfaces` 안에서만 고른다.
@@ -224,4 +217,3 @@ python scripts/select_sections.py check output/<상품>
 
 18. 사용자에게 한 줄로 알린다.
     1. `2단계 완료: 컨셉과 섹션 구성을 골라 plan.json 검사를 통과했습니다.`라고 알린다.
-    2. 판매자 사진이 더 필요한 후보를 골랐다면 필요한 수를 함께 알린다.

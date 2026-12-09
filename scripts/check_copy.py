@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -83,6 +84,43 @@ def _image_path_ok(value: Any) -> bool:
         not path.is_absolute() and ".." not in path.parts and len(path.parts) >= 2
         and path.parts[0] in {"photos", "certs", "images"}
     )
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _image_rule_issues(
+    images: list[tuple[str, str]], user_photos: set[str], output_dir: Path, product_dir: Path,
+) -> list[str]:
+    """컷은 모두 새로 만든다: 판매자 사진 그대로 쓰기, 같은 이미지 두 번 쓰기, 판매자 사진 복사본을 잡는다."""
+    issues: list[str] = []
+    first_use: dict[str, str] = {}
+    for where, value in images:
+        if value.startswith("photos/") and value not in user_photos:
+            issues.append(f"{where}: 판매자 사진 '{value}'을 그대로 쓰지 않습니다. images/ 경로로 적고 4단계에서 새로 만들어 주세요(사용자가 그대로 넣어 달라고 한 사진만 userPhotos에 적고 씁니다)")
+        if value.startswith("certs/"):
+            continue
+        if value in first_use:
+            issues.append(f"{where}: 이미지 '{value}'를 {first_use[value]}에서 이미 썼습니다. 칸마다 다른 컷을 써 주세요")
+        else:
+            first_use[value] = where
+    photos_dir = product_dir / "photos"
+    seller = {}
+    if photos_dir.is_dir():
+        for path in photos_dir.iterdir():
+            if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES and f"photos/{path.name}" not in user_photos:
+                seller[_digest(path)] = path.name
+    if seller:
+        made = [output_dir / value for _, value in images if value.startswith("images/")]
+        thumbs = output_dir / "thumbnails"
+        if thumbs.is_dir():
+            made += [path for path in sorted(thumbs.iterdir()) if path.suffix.lower() in IMAGE_SUFFIXES]
+        for path in dict.fromkeys(made):
+            if path.is_file() and _digest(path) in seller:
+                name = path.relative_to(output_dir).as_posix()
+                issues.append(f"이미지·{name}: 판매자 사진 '{seller[_digest(path)]}'을 복사한 파일입니다. 새로 만들어 주세요")
+    return issues
 
 
 def _cert_images(product_dir: Path) -> bool:
@@ -166,7 +204,7 @@ def _text_issues(
 
 def _slot_issues(
     value: Any, definition: dict[str, Any], path: str,
-    text_args: tuple[Any, ...],
+    text_args: tuple[Any, ...], images: list[tuple[str, str]] | None = None,
 ) -> list[tuple[str, str]]:
     issues: list[tuple[str, str]] = []
     required = bool(definition.get("required"))
@@ -180,7 +218,11 @@ def _slot_issues(
             return [(path, "글 슬롯 형식이 올바르지 않습니다")]
         return [(path, reason) for reason in _text_issues(value, definition, *text_args)]
     if kind == "image":
-        return [] if _image_path_ok(value) else [(path, "이미지 경로가 허용 범위를 벗어났습니다")]
+        if not _image_path_ok(value):
+            return [(path, "이미지 경로가 허용 범위를 벗어났습니다")]
+        if images is not None:
+            images.append((path, value))
+        return []
     if kind != "list" or not isinstance(value, list):
         return [(path, "목록 슬롯 형식이 올바르지 않습니다")]
     minimum, maximum = int(definition.get("min", 0)), int(definition.get("max", definition.get("min", 0)))
@@ -198,7 +240,7 @@ def _slot_issues(
             issues.append((f"{path}[{index}]", "목록 항목 형식이 올바르지 않습니다"))
             continue
         for field, field_def in fields.items():
-            issues.extend(_slot_issues(item.get(field), field_def, f"{path}[{index}].{field}", text_args))
+            issues.extend(_slot_issues(item.get(field), field_def, f"{path}[{index}].{field}", text_args, images))
     return issues
 
 
@@ -224,6 +266,11 @@ def validate_copy(output_dir: Path, root: Path = ROOT) -> list[str]:
     banned, patterns, negatives, disclaimers, cert_names = _rules(root)
     text_args = (banned, patterns, negatives, disclaimers, cert_names, facts, _cert_images(product_dir))
     issues: list[str] = []
+    images: list[tuple[str, str]] = []
+    user_photos = copy.get("userPhotos", [])
+    if not isinstance(user_photos, list) or not all(isinstance(value, str) for value in user_photos):
+        issues.append("전체·userPhotos: 사용자가 고른 사진 경로 목록 형식을 확인해 주세요")
+        user_photos = []
     if len(planned) != len(copied):
         issues.append("전체·sections: 계획과 문구의 섹션 수가 다릅니다")
     for number, plan_row in enumerate(planned, 1):
@@ -247,8 +294,11 @@ def validate_copy(output_dir: Path, root: Path = ROOT) -> list[str]:
             issues.append(f"{number}·slots: 슬롯 형식이 올바르지 않습니다")
             continue
         for name, definition in meta.get("slots", {}).items():
-            for path, reason in _slot_issues(values.get(name), definition, name, text_args):
+            found: list[tuple[str, str]] = []
+            for path, reason in _slot_issues(values.get(name), definition, name, text_args, found):
                 issues.append(f"{number}·{path}: {reason}")
+            images.extend((f"{number}·{path}", value) for path, value in found)
+    issues.extend(_image_rule_issues(images, set(user_photos), output_dir, product_dir))
     return list(dict.fromkeys(issues))
 
 

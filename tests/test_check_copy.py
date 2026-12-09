@@ -27,7 +27,7 @@ class CopyCheckTests(unittest.TestCase):
         self.plan = {"sections": [{"template": self.template["id"], "surface": "W"}]}
         self.copy = {"sections": [{
             "template": self.template["id"],
-            "slots": {"headline": "매일 쓰는 도구", "photo": "photos/one.png"},
+            "slots": {"headline": "매일 쓰는 도구", "photo": "images/s01-hero.png"},
         }]}
         self.write_inputs([])
 
@@ -113,11 +113,43 @@ class CopyCheckTests(unittest.TestCase):
             if field["type"] == "text":
                 row[name] = "가" * (int(field.get("maxChars", 1)) + 1)
             elif field["type"] == "image":
-                row[name] = "photos/one.png"
+                row[name] = "images/s01-item.png"
         self.plan = {"sections": [{"template": meta["id"], "surface": meta["surfaces"][0]}]}
         self.copy = {"sections": [{"template": meta["id"], "slots": {list_name: [row]}}]}
         self.write_inputs([])
         self.assertEqual(self.run_main()[0], 1)
+
+    def test_seller_photo_used_directly_fails(self):
+        self.copy["sections"][0]["slots"]["photo"] = "photos/one.png"
+        self.write_inputs([])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("그대로 쓰지 않습니다", output)
+
+    def test_user_chosen_photo_passes(self):
+        self.copy["sections"][0]["slots"]["photo"] = "photos/one.png"
+        self.copy["userPhotos"] = ["photos/one.png"]
+        self.write_inputs([])
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_same_image_in_two_slots_fails(self):
+        row = self.plan["sections"][0]
+        self.plan = {"sections": [row, dict(row)]}
+        self.copy = {"sections": [self.copy["sections"][0], json.loads(json.dumps(self.copy["sections"][0]))]}
+        self.write_inputs([])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("이미 썼습니다", output)
+
+    def test_copied_seller_photo_fails(self):
+        (self.product / "photos" / "one.png").write_bytes(b"seller-photo")
+        for folder, name in (("images", "s01-hero.png"), ("thumbnails", "03-usage.png")):
+            (self.output / folder).mkdir()
+            (self.output / folder / name).write_bytes(b"seller-photo")
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("images/s01-hero.png", output)
+        self.assertIn("thumbnails/03-usage.png", output)
 
 
 if __name__ == "__main__":

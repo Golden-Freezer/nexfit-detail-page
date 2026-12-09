@@ -68,7 +68,7 @@ def _cert_images(product_dir: Path) -> list[Path]:
     return sorted(path for path in folder.iterdir() if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES)
 
 
-def _research_values(research: Any) -> tuple[str, list[str], set[str], int, str | None]:
+def _research_values(research: Any) -> tuple[str, list[str], set[str], str | None]:
     if not isinstance(research, dict) or not isinstance(research.get("product"), dict):
         raise FileProblem("research.json 형식을 확인해 주세요.")
     category = research["product"].get("category")
@@ -76,10 +76,8 @@ def _research_values(research: Any) -> tuple[str, list[str], set[str], int, str 
         raise FileProblem("research.json의 상품 카테고리를 확인해 주세요.")
     personas = [item for item in research.get("personas", []) if isinstance(item, str)]
     evidence = {item for item in research.get("evidence", []) if isinstance(item, str)}
-    photos = research.get("photos", [])
-    photo_count = len(photos) if isinstance(photos, list) else 0
     color = research.get("color")
-    return category, personas, evidence, photo_count, color if isinstance(color, str) else None
+    return category, personas, evidence, color if isinstance(color, str) else None
 
 
 def _usable(meta: dict[str, Any], category: str, evidence: set[str], certs: bool) -> bool:
@@ -152,18 +150,15 @@ def _composition(open_sections: set[str], target: int, seed: str, turn: int) -> 
 
 def _section_candidates(
     section: str, metas: list[dict[str, Any]], concept: str, personas: list[str],
-    previous: set[str], photo_count: int, seed: str, nth: int,
+    previous: set[str], seed: str, nth: int,
 ) -> tuple[list[dict[str, Any]], list[Any]]:
     persona_set = set(personas)
     ranked = sorted(metas, key=lambda row: (
         concept not in row.get("concepts", []), not bool(persona_set & set(row.get("personas", []))),
         row.get("id") in previous, mixed_seed(seed, "template", section, nth, row.get("id")),
     ))[:3]
-    shown: list[Any] = []
-    for row in ranked:
-        missing = max(0, int(row.get("photos", 0)) - photo_count)
-        shown.append({"id": row["id"], "needs_images": missing} if missing else row["id"])
-    return ranked, shown
+    # 이미지 칸은 4단계에서 모두 새로 만들므로 판매자 사진 수로 후보를 가르지 않는다.
+    return ranked, [row["id"] for row in ranked]
 
 
 def _pick_templates(rows: list[tuple[str, list[dict[str, Any]]]]) -> list[dict[str, Any]]:
@@ -214,7 +209,7 @@ def propose(product_dir: Path, output_dir: Path, root: Path = ROOT) -> Path:
     concepts = concept_data.get("concepts", []) if isinstance(concept_data, dict) else []
     if not isinstance(metas, list) or not isinstance(concepts, list):
         raise FileProblem("템플릿 목록 형식을 확인해 주세요.")
-    category, personas, evidence, photo_count, color = _research_values(research)
+    category, personas, evidence, color = _research_values(research)
     history = _history(product_dir)
     previous = history[-1] if history else {}
     run, seed = len(history) + 1, seed_for(product_dir.name, len(history) + 1)
@@ -249,7 +244,7 @@ def propose(product_dir: Path, output_dir: Path, root: Path = ROOT) -> Path:
         occurrences[section] = nth + 1
         ranked, shown = _section_candidates(
             section, by_section[section], concept_rows[0]["id"], personas,
-            previous_templates, photo_count, seed, nth,
+            previous_templates, seed, nth,
         )
         visible_surfaces = [value for value in ("W", "N", "T", "D") if any(value in row.get("surfaces", []) for row in ranked)]
         candidate_rows.append({"section": section, "candidates": shown, "surfaces": visible_surfaces})
@@ -288,7 +283,7 @@ def validate_plan(output_dir: Path, root: Path = ROOT) -> list[str]:
     concept_data = _read_json(root / "templates" / "concepts.json")
     if not isinstance(plan, dict):
         raise FileProblem("plan.json 형식을 확인해 주세요.")
-    category, _, evidence, _, _ = _research_values(research)
+    category, _, evidence, _ = _research_values(research)
     metas = {row["id"]: row for row in index.get("templates", [])}
     concepts = {row["id"]: row for row in concept_data.get("concepts", [])}
     rows = plan.get("sections")
