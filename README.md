@@ -14,9 +14,25 @@
 - GitHub 계정은 없어도 됩니다.
 
 ## 1. 받기
+**AI 앱에 맡기기 (쉬움)**
+1. Codex 앱이나 Antigravity에서 받을 곳으로 쓸 폴더(예: 문서 폴더)를 엽니다.
+2. 새 대화에 이 페이지 주소를 붙여 넣고 "설치해 줘"라고 씁니다.
+   `https://github.com/Golden-Freezer/nexfit-detail-page`
+3. 앱이 `nexfit-detail-page` 폴더를 받고 Python이 있는지 확인합니다. 명령 실행이나 인터넷 연결 허락을 물으면 허락합니다.
+4. 끝나면 받은 `nexfit-detail-page` 폴더를 다시 엽니다(Codex 앱: 프로젝트로 열기, Antigravity: **Open Folder**). 이 폴더에서 대화해야 상세페이지 지시서를 읽습니다.
+
+**직접 받기**
 1. 이 페이지 위쪽의 초록색 **Code** 버튼을 누르고 **Download ZIP**을 누릅니다.
 2. 받은 ZIP 파일의 압축을 풉니다.
 3. 풀린 폴더를 찾기 쉬운 곳(예: 문서 폴더)에 둡니다.
+
+**AI 앱이 설치를 맡았을 때 따르는 순서**
+1. 지금 열린 폴더 안에 받는다. 같은 이름의 폴더가 이미 있으면 덮어쓰지 말고 사용자에게 묻는다.
+2. git이 있으면 `git clone https://github.com/Golden-Freezer/nexfit-detail-page.git`으로 받는다.
+3. git이 없으면 `https://github.com/Golden-Freezer/nexfit-detail-page/archive/refs/heads/main.zip`을 받아 풀고, 폴더 이름을 `nexfit-detail-page`로 바꾼다.
+4. `python --version`(Windows는 `py --version`도)으로 3.10 이상인지 확인한다. 없으면 아래 2번 안내를 그대로 보여 준다.
+5. 받은 폴더의 `products/_example`을 복사해 상품 폴더를 만들지 묻는다. 만들었으면 `product.md`에 정보를 적고 `photos/`에 사진 3~5장을 넣으라고 알린다.
+6. 마지막으로 받은 폴더를 다시 열고 "상세페이지 만들어줘"라고 쓰라고 알린다.
 
 ## 2. Python 설치 (처음 한 번)
 1. [python.org/downloads](https://www.python.org/downloads/)에서 Python 3을 받습니다.
