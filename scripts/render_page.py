@@ -124,6 +124,8 @@ def _font_floor(selector: str) -> float:
         return 60
     if any(token in selector for token in (".t-h3", ".t-body", ".t-body-b", ".t-table")):
         return 45
+    if ".t-spec" in selector:  # 스펙 표 값(12-10 대표 결정: 하한 40px)
+        return 40
     if any(token in selector for token in (".capsule", ".tag", ".mark")):
         return 32
     return 28

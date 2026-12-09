@@ -57,6 +57,7 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .t-body { font-size: 52px; font-weight: 400; line-height: 1.7; }
 .t-body-b { font-size: 52px; font-weight: 700; line-height: 1.7; }
 .t-table { font-size: 45px; font-weight: 400; line-height: 1.7; }
+.t-spec { font-size: 40px; font-weight: 400; line-height: 1.7; }
 .t-label { font-size: 36px; font-weight: 700; line-height: 1.2; }
 .t-caption { font-size: 36px; font-weight: 500; line-height: 1.5; }
 .legal { font-size: 24px; font-weight: 400; line-height: 1.5; }

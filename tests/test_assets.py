@@ -88,7 +88,7 @@ class AssetTests(unittest.TestCase):
 
     def test_base_css_tokens_and_floors(self):
         css = (ROOT / "templates" / "base.css").read_text(encoding="utf-8")
-        expected = {"hook": 112, "display": 96, "h1": 92, "h2": 74, "h3": 62, "body": 52, "body-b": 52, "table": 45, "label": 36, "caption": 36}
+        expected = {"hook": 112, "display": 96, "h1": 92, "h2": 74, "h3": 62, "body": 52, "body-b": 52, "table": 45, "spec": 40, "label": 36, "caption": 36}
         for token, size in expected.items():
             match = re.search(rf"\.t-{re.escape(token)}\s*\{{[^}}]*font-size:\s*([0-9]+)px", css)
             self.assertIsNotNone(match, token)
