@@ -54,6 +54,20 @@ class CopyCheckTests(unittest.TestCase):
         self.write_inputs([])
         self.assertEqual(self.run_main()[0], 1)
 
+    def test_line_wider_than_slot_fails(self):
+        self.copy["sections"][0]["slots"]["headline"] = "매일 쓰는 좋은 도구"
+        self.write_inputs([])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("한 줄 폭", output)
+
+    def test_orphan_last_line_fails(self):
+        self.copy["sections"][0]["slots"]["headline"] = "매일 쓰는\n도구"
+        self.write_inputs([])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("끝 줄", output)
+
     def test_banned_expression_fails(self):
         self.copy["sections"][0]["slots"]["headline"] = "혁신적인 도구"
         self.write_inputs([])

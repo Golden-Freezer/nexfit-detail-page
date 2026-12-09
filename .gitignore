@@ -4,3 +4,4 @@ products/*
 *.zip
 .env*
 __pycache__/
+dev/_out/

@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 import re
 import sys
 from typing import Any
+import unicodedata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,25 @@ def _chars(value: str) -> int:
 
 def _lines(value: str) -> int:
     return value.replace("\r\n", "\n").replace("\r", "\n").count("\n") + 1
+
+
+# 끝 줄이 이 글자 수 이하(공백 제외)면 조사·서술어 한 어절만 남은 외톨이 줄이다.
+ORPHAN_MAX_CHARS = 3
+
+
+def _line_width(line: str) -> float:
+    """한 줄 폭 어림(한글 글자 = 1). lineChars와 같은 단위다."""
+    width = 0.0
+    for char in line:
+        if char.isspace():
+            width += 0.3
+        elif unicodedata.east_asian_width(char) in ("W", "F"):
+            width += 1.0
+        elif char.isascii() and char.isalnum():
+            width += 0.6
+        else:
+            width += 0.5
+    return width
 
 
 def _normalize(value: str) -> str:
@@ -111,6 +131,14 @@ def _text_issues(
     max_lines = definition.get("maxLines")
     if isinstance(max_lines, int) and _lines(value) > max_lines:
         issues.append(f"줄 수 {_lines(value)}줄이 상한 {max_lines}줄을 넘습니다")
+    rows = [row.strip() for row in value.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    line_chars = definition.get("lineChars")
+    if isinstance(line_chars, (int, float)):
+        for number, row in enumerate(rows, 1):
+            if _line_width(row) > line_chars:
+                issues.append(f"{number}번째 줄 '{row}'이 한 줄 폭(한글 약 {int(line_chars)}자)을 넘어 화면에서 다시 끊깁니다. 의미 단위에서 \\n으로 나눠 주세요")
+    if len(rows) >= 2 and 0 < len(rows[-1].replace(" ", "")) <= ORPHAN_MAX_CHARS:
+        issues.append(f"끝 줄 '{rows[-1]}'이 너무 짧습니다. 앞 줄과 나누는 곳을 바꿔 주세요")
     lowered = value.lower()
     for row in banned:
         text = row.get("text") if isinstance(row, dict) else None

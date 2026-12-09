@@ -29,6 +29,8 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .sec { position: relative; width: 860px; padding: var(--top, 120px) 0 var(--bottom, 120px); overflow: hidden; }
 .inner { width: 740px; margin-right: auto; margin-left: auto; }
 .stack > * { margin-top: 0; margin-bottom: 0; }
+/* 브라우저 기본 여백을 모두 지운다. 안쪽 제목·문단도 간격은 gap-* 칸만 정한다. */
+:where(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote) { margin: 0; }
 .align-center { text-align: center; }
 .align-right { text-align: right; }
 .flush-top { padding-top: 0; }
@@ -130,7 +132,7 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .capsule { background: var(--c-accent); color: var(--c-on-accent); }
 .tag, .step-chip { background: var(--c-tint); color: var(--c-ink); }
 .tags, .point-kicker { display: flex; flex-wrap: wrap; gap: var(--tight-gap); align-items: center; }
-.point-head { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; }
+.point-head { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: baseline; text-align: left; }
 .point-head > .t-h1:only-child { grid-column: 1 / -1; }
 
 .rule-row { padding: var(--row-gap) 0; border-top: 2px solid color-mix(in srgb, currentColor 22%, transparent); }
@@ -138,10 +140,13 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .rule-list, .step-list, .plain-list { margin: 0; padding: 0; list-style: none; }
 .rule-list > * { padding: var(--row-gap) 0; border-bottom: 2px solid color-mix(in srgb, currentColor 22%, transparent); }
 .step-list { counter-reset: detail-step; }
-.step-row { counter-increment: detail-step; position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--column-gap); align-items: start; }
+.step-row { counter-increment: detail-step; position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--column-gap); align-items: baseline; }
 .step-row + .step-row { margin-top: 112px; }
 .step-row::before { content: counter(detail-step, decimal-leading-zero); display: flex; width: 88px; height: 88px; align-items: center; justify-content: center; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); font-size: 48px; font-weight: 700; line-height: 1; }
-.step-row:not(:last-child)::after { content: ""; position: absolute; top: calc(100% + 24px); left: 36px; width: 16px; height: 64px; border-right: 5px solid var(--c-accent); border-bottom: 5px solid var(--c-accent); transform: rotate(45deg); }
+.step-row:not(:last-child)::after { content: ""; position: absolute; top: calc(100% + 36px); left: 30px; width: 28px; height: 28px; border-right: 5px solid var(--c-accent); border-bottom: 5px solid var(--c-accent); transform: rotate(45deg); }
+/* 번호 카드 쌓기 — 순서를 잇는 화살표 없이 좁은 간격으로 쌓는다 */
+.step-list.cards > .step-row + .step-row { margin-top: var(--tight-gap); }
+.step-list.cards > .step-row::after { content: none; }
 
 .mark, .icon-disc { display: inline-flex; width: 88px; height: 88px; align-items: center; justify-content: center; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); }
 .mark.outline { border: 3px solid currentColor; background: transparent; color: var(--c-accent); }
