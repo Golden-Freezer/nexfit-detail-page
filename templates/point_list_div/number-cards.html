@@ -1,0 +1,11 @@
+<!-- point_list_div.number-cards · 제목 + 번호 상자 쌓기 + 사진 -->
+<section class="sec surf-{{surface}}" data-template="point_list_div.number-cards" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <h2 class="t-h2 em gap-block">{{headline}}</h2>
+    <ol class="step-list gap-photo">
+      {{#items}}<li class="step-row panel fill-N"><p class="t-body-b">{{title}}</p></li>{{/items}}
+    </ol>
+    <figure class="img ar-flex"><img src="{{photo}}" alt=""></figure>
+  </div>
+</section>
+

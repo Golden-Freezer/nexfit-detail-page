@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상품 상세페이지</title>
+  {{{fonts}}}
+  <style>{{{style}}}</style>
+</head>
+<body>
+  <div id="page-shell"><main id="page" class="page">{{{sections}}}</main></div>
+  <script>
+    (() => {
+      const page = document.getElementById('page');
+      const shell = document.getElementById('page-shell');
+      const fit = () => {
+        const scale = Math.min(1, window.innerWidth / 860);
+        page.style.transform = `scale(${scale})`;
+        shell.style.width = `${860 * scale}px`;
+        shell.style.height = `${page.scrollHeight * scale}px`;
+      };
+      addEventListener('resize', fit, { passive: true });
+      addEventListener('load', fit, { once: true });
+      if (document.fonts) document.fonts.ready.then(fit);
+      fit();
+    })();
+  </script>
+</body>
+</html>

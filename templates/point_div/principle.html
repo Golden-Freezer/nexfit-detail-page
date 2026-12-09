@@ -1,0 +1,11 @@
+<!-- point_div.principle · 원리 도해 — 사진 + 번호 단계 화살표 -->
+<section class="sec surf-{{surface}}" data-template="point_div.principle" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <div class="point-kicker gap-row"><span class="capsule t-label">POINT</span>{{#progress}}<span class="step-chip t-label">{{name}}</span>{{/progress}}</div>
+    <div class="point-head gap-title">{{#chapter}}<span class="t-display accent">{{chapter}}</span>{{/chapter}}<h2 class="t-h1 em">{{headline}}</h2></div>
+    {{#sub}}<p class="t-body gap-photo">{{sub}}</p>{{/sub}}
+    <figure class="img ar-flex gap-block"><img src="{{photo}}" alt=""></figure>
+    <ol class="step-list gap-item">{{#steps}}<li class="step-row"><div><h3 class="t-h3 gap-tight">{{title}}</h3>{{#desc}}<p class="t-body">{{desc}}</p>{{/desc}}</div></li>{{/steps}}</ol>
+    {{#detail}}<figure class="img ar-flex"><img src="{{detail}}" alt=""></figure>{{/detail}}
+  </div>
+</section>

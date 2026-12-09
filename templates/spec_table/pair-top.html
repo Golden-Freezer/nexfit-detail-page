@@ -1,0 +1,14 @@
+<!-- spec_table.pair-top · 사진 2장 + 줄 표 -->
+<section class="sec surf-{{surface}}" data-template="spec_table.pair-top" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <div class="photo-pair gap-photo">
+      <figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure>
+      <figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure>
+    </div>
+    <span class="capsule t-label gap-block">SPEC</span>
+    <div>
+      {{#rows}}<div class="table-row stack"><p class="t-label accent">{{label}}</p><p class="t-table">{{value}}</p></div>{{/rows}}
+      {{#special}}<div class="table-row stack"><p class="t-label accent">{{label}}</p><p class="t-table">{{value}}</p></div>{{/special}}
+    </div>
+  </div>
+</section>

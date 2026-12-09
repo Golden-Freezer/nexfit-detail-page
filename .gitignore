@@ -1,0 +1,6 @@
+output/
+products/*
+!products/_example/
+*.zip
+.env*
+__pycache__/

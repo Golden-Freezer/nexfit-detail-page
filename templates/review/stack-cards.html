@@ -1,0 +1,10 @@
+<!-- review.stack-cards · 요약 + 쌓은 후기 카드 -->
+<section class="sec surf-{{surface}}" data-template="review.stack-cards" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <span class="capsule t-label gap-row">REVIEW</span>
+    {{#headline}}<h2 class="t-h1 gap-title">{{headline}}</h2>{{/headline}}
+    {{#rating}}<p class="rating t-h3 gap-tight">★ {{rating}}</p>{{/rating}}
+    {{#count}}<p class="t-body-b gap-block">{{count}}</p>{{/count}}
+    {{#items}}<article class="panel fill-N gap-item">{{#stars}}<p class="rating t-h3 gap-tight">★ {{stars}}</p>{{/stars}}<p class="t-body gap-row">{{quote}}</p><p class="t-caption">{{name}}</p></article>{{/items}}
+  </div>
+</section>

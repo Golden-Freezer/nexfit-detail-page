@@ -1,0 +1,7 @@
+<!-- sub2_div_page.pair-caption · 사진 2장 나란히 + 큰 사진 + 한 줄 -->
+<section class="sec surf-{{surface}} align-center" data-template="sub2_div_page.pair-caption" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    {{#wide}}{{#caption}}<div class="photo-pair gap-block"><figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure><figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure></div><figure class="img ar-4-3 gap-title"><img src="{{wide}}" alt=""></figure><p class="t-body-b">{{caption}}</p>{{/caption}}{{^caption}}<div class="photo-pair gap-block"><figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure><figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure></div><figure class="img ar-4-3"><img src="{{wide}}" alt=""></figure>{{/caption}}{{/wide}}
+    {{^wide}}{{#caption}}<div class="photo-pair gap-block"><figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure><figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure></div><p class="t-body-b">{{caption}}</p>{{/caption}}{{^caption}}<div class="photo-pair"><figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure><figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure></div>{{/caption}}{{/wide}}
+  </div>
+</section>

@@ -1,0 +1,11 @@
+<!-- how_to.band-grid · 연한 띠 + 사진 2×2, 칸마다 이름표 -->
+<section class="sec surf-{{surface}} flush-both" data-template="how_to.band-grid" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="band fill-T">
+    <div class="inner stack align-center">
+      <h2 class="t-h1 em gap-photo">{{headline}}</h2>
+      <div class="grid cols-2 item-gap" style="--item-gap:64px">
+        {{#items}}<article class="stack align-center">{{#label}}<figure class="img ar-3-4 gap-tight"><img src="{{photo}}" alt=""></figure><span class="tag t-label">{{label}}</span>{{/label}}{{^label}}<figure class="img ar-3-4"><img src="{{photo}}" alt=""></figure>{{/label}}</article>{{/items}}
+      </div>
+    </div>
+  </div>
+</section>

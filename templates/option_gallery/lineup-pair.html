@@ -1,0 +1,11 @@
+<!-- option_gallery.lineup-pair · 상자 안 가운데 제목 + 옵션 사진·이름 같은 틀 2열(라인업, 옵션 2~4개 모두 실물 사진) -->
+<section class="sec surf-{{surface}}" data-template="option_gallery.lineup-pair" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner">
+    <div class="panel fill-N stack align-center">
+      <h2 class="t-h2 em gap-photo">{{headline}}</h2>
+      <div class="grid cols-2 item-gap" style="--item-gap:64px">
+        {{#swatches}}<article class="stack align-center"><figure class="img ar-3-4 gap-tight"><img src="{{photo}}" alt=""></figure><span class="tag t-label">{{name}}</span></article>{{/swatches}}
+      </div>
+    </div>
+  </div>
+</section>

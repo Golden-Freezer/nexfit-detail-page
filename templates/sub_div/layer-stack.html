@@ -1,0 +1,12 @@
+<!-- sub_div.layer-stack · DETAIL 캡슐 + 소제목 + 사진 + 층 띠(위 옅음 → 아래 짙음) -->
+<section class="sec surf-{{surface}}" data-template="sub_div.layer-stack" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <span class="capsule t-label gap-row">DETAIL</span>
+    <h2 class="t-h2 em gap-photo">{{title}}</h2>
+    <figure class="img ar-4-3 gap-photo"><img src="{{photo}}" alt=""></figure>
+    <div class="layer-list">
+      {{#layers}}<article><h3 class="t-body-b gap-tight">{{name}}</h3>{{#note}}<p class="t-table">{{note}}</p>{{/note}}</article>{{/layers}}
+    </div>
+  </div>
+</section>
+

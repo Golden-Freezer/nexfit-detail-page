@@ -1,0 +1,11 @@
+<!-- option_gallery.names-offset · 가운데 제목 + 이름표 + 비킨 전체 컷(옵션 사진 없을 때) -->
+<section class="sec surf-{{surface}} align-center" data-template="option_gallery.names-offset" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <h2 class="t-h2 em gap-block">{{headline}}</h2>
+    <div class="row gap-photo"><span class="grow"></span><div class="tags">{{#names}}<span class="tag t-label">{{.}}</span>{{/names}}</div><span class="grow"></span></div>
+    <div class="row">
+      <span class="grow"></span>
+      <figure class="img basis ar-flex" style="--w:680px"><img src="{{group}}" alt=""></figure>
+    </div>
+  </div>
+</section>

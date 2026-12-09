@@ -1,0 +1,9 @@
+<!-- faq.center-card · 가운데 FAQ + 가운데 상자 쌓기 -->
+<section class="sec surf-{{surface}} align-center" data-template="faq.center-card" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <span class="capsule t-label gap-block">FAQ</span>
+    <div class="grid cols-1 item-gap" style="--item-gap:32px">
+      {{#items}}<article class="panel fill-N stack"><h3 class="t-body-b gap-tight">{{question}}</h3><p class="t-body">{{answer}}</p></article>{{/items}}
+    </div>
+  </div>
+</section>

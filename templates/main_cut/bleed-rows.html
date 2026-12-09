@@ -1,0 +1,8 @@
+<!-- main_cut.bleed-rows · 풀폭 대표 컷 + 제목 + 특징 줄 -->
+<section class="sec surf-{{surface}} flush-top" data-template="main_cut.bleed-rows" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <figure class="img bleed ar-flex gap-photo"><img src="{{photo}}" alt=""></figure>
+  <div class="inner stack">
+    <h2 class="t-h1 em gap-block">{{headline}}</h2>
+    {{#facts}}<div class="rule-row t-body-b">{{fact}}</div>{{/facts}}
+  </div>
+</section>

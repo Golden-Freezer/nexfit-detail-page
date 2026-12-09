@@ -1,0 +1,14 @@
+<!-- certification.pair-left · 제목 + 인증 줄 + 사진 2장 -->
+<section class="sec surf-{{surface}}" data-template="certification.pair-left" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <h2 class="t-h2 gap-block">{{headline}}</h2>
+    <div class="stack gap-photo">
+      {{#items}}<p class="t-body-b gap-row">{{name}}</p>{{/items}}
+    </div>
+    <div class="photo-pair">
+      <figure class="img split-media ar-2-3"><img src="{{left}}" alt=""></figure>
+      <figure class="img split-media ar-2-3"><img src="{{right}}" alt=""></figure>
+    </div>
+  </div>
+</section>
+

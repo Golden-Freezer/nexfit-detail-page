@@ -1,0 +1,10 @@
+<!-- cta.side-card · 큰 사진 + 상자 안 사진·글 -->
+<section class="sec surf-{{surface}}" data-template="cta.side-card" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <figure class="img ar-flex gap-block"><img src="{{hero}}" alt=""></figure>
+    <div class="panel fill-N row center">
+      <figure class="img side-media ar-3-4"><img src="{{photo}}" alt=""></figure>
+      <div class="stack grow">{{#sub}}<h2 class="t-h3 gap-tight">{{headline}}</h2><p class="t-body">{{sub}}</p>{{/sub}}{{^sub}}<h2 class="t-h3">{{headline}}</h2>{{/sub}}</div>
+    </div>
+  </div>
+</section>

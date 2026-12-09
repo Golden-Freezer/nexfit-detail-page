@@ -1,0 +1,9 @@
+<!-- faq.review-quotes · 후기 질문 FAQ + 구매 고객 답 -->
+<section class="sec surf-{{surface}}" data-template="faq.review-quotes" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <span class="capsule t-label gap-block">FAQ</span>
+    <div class="grid cols-1 item-gap" style="--item-gap:64px">
+      {{#items}}<article class="stack"><h3 class="t-body-b gap-tight">{{question}}</h3>{{#source}}<p class="t-body gap-tight">{{answer}}</p><p class="t-caption accent">{{source}}</p>{{/source}}{{^source}}<p class="t-body">{{answer}}</p>{{/source}}</article>{{/items}}
+    </div>
+  </div>
+</section>

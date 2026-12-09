@@ -1,0 +1,9 @@
+<!-- review.big-quote · 큰 후기 한 줄 + 나머지 줄 목록 -->
+<section class="sec surf-{{surface}} align-center" data-template="review.big-quote" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <span class="capsule t-label gap-block">REVIEW</span>
+    <p class="t-h2 gap-tight">{{top}}</p>
+    <p class="t-caption gap-block">{{topName}}</p>
+    {{#items}}<article class="rule-row"><p class="t-body gap-tight">{{quote}}</p><p class="t-caption">{{name}}</p></article>{{/items}}
+  </div>
+</section>

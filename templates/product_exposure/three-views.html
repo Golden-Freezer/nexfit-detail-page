@@ -1,0 +1,9 @@
+<!-- product_exposure.three-views · 정면·옆·위 3칸 + 칸 이름 -->
+<section class="sec surf-{{surface}} align-center" data-template="product_exposure.three-views" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <h2 class="t-h2 gap-photo">{{headline}}</h2>
+    <div class="grid cols-3">
+      {{#views}}<article class="stack align-center"><figure class="img ar-1-1 gap-item"><img src="{{photo}}" alt=""></figure><span class="tag t-label">{{view}}</span></article>{{/views}}
+    </div>
+  </div>
+</section>

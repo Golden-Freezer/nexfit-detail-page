@@ -1,0 +1,12 @@
+<!-- notice.band-head-rows · 짙은 머리 띠 + 줄 이름 붙은 주의·보관 줄 -->
+<section class="sec surf-{{surface}} flush-top" data-template="notice.band-head-rows" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="band fill-D gap-block" style="--top:64px;--bottom:64px">
+    <div class="inner stack">
+      <span class="capsule t-label gap-row">CHECK</span>
+      <h2 class="t-h2">{{headline}}</h2>
+    </div>
+  </div>
+  <div class="inner stack" style="--row-gap:48px;--tight-gap:8px">
+    {{#items}}<article class="rule-row stack"><p class="t-label accent gap-tight">{{kind}}</p><p class="t-body">{{text}}</p></article>{{/items}}
+  </div>
+</section>

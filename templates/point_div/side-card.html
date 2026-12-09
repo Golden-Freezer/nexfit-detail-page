@@ -1,0 +1,13 @@
+<!-- point_div.side-card · 상자 안 글·사진 나란히 -->
+<section class="sec surf-{{surface}}" data-template="point_div.side-card" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <div class="point-kicker gap-row"><span class="capsule t-label">POINT</span>{{#progress}}<span class="step-chip t-label">{{name}}</span>{{/progress}}</div>
+    <div class="point-head gap-title">{{#chapter}}<span class="t-display accent">{{chapter}}</span>{{/chapter}}<h2 class="t-h1 em">{{headline}}</h2></div>
+    {{#sub}}<p class="t-body gap-photo">{{sub}}</p>{{/sub}}
+    <div class="panel fill-N row side-card gap-item">
+      <div class="stack grow"><h3 class="t-h3 gap-tight">{{title}}</h3>{{#desc}}<p class="t-body">{{desc}}</p>{{/desc}}</div>
+      <figure class="img side-media ar-flex"><img src="{{photo}}" alt=""></figure>
+    </div>
+    {{#detail}}<figure class="img ar-flex"><img src="{{detail}}" alt=""></figure>{{/detail}}
+  </div>
+</section>

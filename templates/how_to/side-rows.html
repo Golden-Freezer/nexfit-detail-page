@@ -1,0 +1,9 @@
+<!-- how_to.side-rows · 제목 + 옆 사진·글 줄 -->
+<section class="sec surf-{{surface}}" data-template="how_to.side-rows" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    <h2 class="t-h1 em gap-photo">{{headline}}</h2>
+    <div style="--row-gap:32px">
+      {{#items}}<article class="rule-row row"><figure class="img basis ar-3-4" style="--w:296px"><img src="{{photo}}" alt=""></figure><div class="stack basis" style="--w:420px">{{#note}}<h3 class="t-h3 gap-tight">{{title}}</h3><p class="t-body">{{note}}</p>{{/note}}{{^note}}<h3 class="t-h3">{{title}}</h3>{{/note}}</div></article>{{/items}}
+    </div>
+  </div>
+</section>

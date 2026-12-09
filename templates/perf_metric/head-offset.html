@@ -1,0 +1,13 @@
+<!-- perf_metric.head-offset · 왼쪽 제목 + 별·숫자 + 후기 수 + 비킨 사진 -->
+<section class="sec surf-{{surface}}" data-template="perf_metric.head-offset" style="--top:120px;--bottom:120px;--title-gap:48px;--photo-gap:88px">
+  <div class="inner stack">
+    {{#headline}}<h2 class="t-h1 gap-title">{{headline}}</h2>{{/headline}}
+    <p class="rating t-h3 gap-tight">★ {{stars}}</p>
+    {{#count}}<p class="t-body-b gap-photo">{{count}}</p>{{/count}}
+    <div class="row">
+      <span class="grow"></span>
+      <figure class="img basis ar-flex" style="--w:680px"><img src="{{photo}}" alt=""></figure>
+    </div>
+  </div>
+</section>
+
