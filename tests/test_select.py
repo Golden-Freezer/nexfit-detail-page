@@ -113,6 +113,22 @@ class SelectTests(unittest.TestCase):
         code, message = self.run_check()
         self.assertEqual(code, 0, message)
 
+    def test_user_font_choice_must_come_from_free_font_catalog(self):
+        self.propose()
+        draft = self.read_candidates()["draft"]
+        for fonts, expected in (
+            ({"head": "Black Han Sans", "body": "Noto Sans KR", "point": "Oswald"}, 0),
+            ({"head": "Comic Sans MS"}, 1),
+            ({"body": "Jua"}, 1),
+            ({"title": "Jua"}, 1),
+        ):
+            with self.subTest(fonts=fonts):
+                plan = json.loads(json.dumps(draft))
+                plan["fonts"] = fonts
+                self.write_plan(plan)
+                code, message = self.run_check()
+                self.assertEqual(code, expected, message)
+
     def test_plan_rule_violations_return_one(self):
         self.propose()
         draft = self.read_candidates()["draft"]

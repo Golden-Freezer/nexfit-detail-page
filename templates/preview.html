@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상세페이지 미리보기 · PC와 휴대폰</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { display: flex; flex-direction: column; background: #e9e7e3; color: #26221f; font: 15px/1.4 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid #d9d4cc; }
+    .bar strong { margin-right: auto; font-size: 16px; }
+    .bar button { padding: 6px 12px; border: 1px solid #cfc8be; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+    .bar button.on { background: #3b332d; border-color: #3b332d; color: #fff; }
+    .bar label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+    .panes { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; min-height: 0; padding: 16px; }
+    .pane { display: flex; flex-direction: column; min-width: 0; height: 100%; min-height: 480px; }
+    .pane.pc { flex: 0 1 862px; min-width: 320px; }
+    .pane.phone { flex: 0 0 auto; }
+    .pane h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #6a625a; }
+    .view { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; background: #fff; border: 1px solid #d9d4cc; border-radius: 8px; }
+    .phone .view { border: 8px solid #26221f; border-radius: 28px; }
+    .sizer { position: relative; overflow: hidden; }
+    iframe { display: block; border: 0; transform-origin: top left; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>상세페이지 미리보기</strong>
+    <span>휴대폰 폭</span>
+    <button type="button" data-width="360">360</button>
+    <button type="button" data-width="390" class="on">390</button>
+    <button type="button" data-width="430">430</button>
+    <label><input id="sync" type="checkbox" checked> 스크롤 같이</label>
+  </div>
+  <div class="panes">
+    <section class="pane pc"><h2 id="pc-title">PC · 860px</h2><div class="view" id="pc-view"><div class="sizer" id="pc-sizer"><iframe id="pc" src="page.html" width="860" scrolling="no" title="PC 화면"></iframe></div></div></section>
+    <section class="pane phone"><h2 id="phone-title">휴대폰 · 390px</h2><div class="view" id="phone-view"><div class="sizer" id="phone-sizer"><iframe id="phone" src="page.html" width="390" scrolling="no" title="휴대폰 화면"></iframe></div></div></section>
+  </div>
+  <script>
+    (() => {
+      const PAGE = 860;
+      const pc = document.getElementById('pc');
+      const phone = document.getElementById('phone');
+      const heights = new Map([[pc, 0], [phone, 0]]);
+      let phoneWidth = 390;
+      const layout = () => {
+        const pcView = document.getElementById('pc-view');
+        const scale = Math.min(1, (pcView.clientWidth || PAGE) / PAGE);
+        pc.style.transform = `scale(${scale})`;
+        pc.style.height = `${heights.get(pc) || 2000}px`;
+        document.getElementById('pc-sizer').style.height = `${(heights.get(pc) || 2000) * scale}px`;
+        document.getElementById('pc-title').textContent = `PC · 860px${scale < 1 ? ` (${Math.round(scale * 100)}%로 축소)` : ''}`;
+        phone.width = phoneWidth;
+        phone.style.height = `${heights.get(phone) || 2000}px`;
+        document.getElementById('phone-view').style.width = `${phoneWidth + 16}px`;
+        document.getElementById('phone-sizer').style.height = `${heights.get(phone) || 2000}px`;
+        document.getElementById('phone-title').textContent = `휴대폰 · ${phoneWidth}px`;
+      };
+      // page.html이 자기 높이를 알려 준다. 파일로 열어도(file://) 동작한다.
+      addEventListener('message', (event) => {
+        const height = event.data && event.data.nexfitHeight;
+        if (!height) return;
+        if (event.source === pc.contentWindow) heights.set(pc, height);
+        if (event.source === phone.contentWindow) heights.set(phone, height);
+        layout();
+      });
+      for (const frame of [pc, phone]) {
+        frame.addEventListener('load', () => {
+          try {
+            if (!heights.get(frame)) heights.set(frame, frame.contentDocument.documentElement.scrollHeight);
+          } catch (error) { /* 높이 알림을 기다린다 */ }
+          layout();
+        });
+      }
+      document.querySelectorAll('[data-width]').forEach((button) => button.addEventListener('click', () => {
+        phoneWidth = Number(button.dataset.width);
+        document.querySelectorAll('[data-width]').forEach((other) => other.classList.toggle('on', other === button));
+        heights.set(phone, 0);
+        layout();
+      }));
+      const views = [document.getElementById('pc-view'), document.getElementById('phone-view')];
+      let syncing = false;
+      views.forEach((view, index) => view.addEventListener('scroll', () => {
+        if (syncing || !document.getElementById('sync').checked) return;
+        const other = views[1 - index];
+        const ratio = view.scrollTop / Math.max(1, view.scrollHeight - view.clientHeight);
+        syncing = true;
+        other.scrollTop = ratio * (other.scrollHeight - other.clientHeight);
+        requestAnimationFrame(() => { syncing = false; });
+      }, { passive: true }));
+      addEventListener('resize', layout, { passive: true });
+      layout();
+    })();
+  </script>
+</body>
+</html>

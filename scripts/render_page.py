@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-from html import escape
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -13,8 +12,10 @@ import sys
 from typing import Any
 
 try:
+    from . import fonts as font_catalog
     from .tpl import TemplateError, render, render_page
 except ImportError:
+    import fonts as font_catalog
     from tpl import TemplateError, render, render_page
 
 
@@ -124,7 +125,7 @@ def _font_floor(selector: str) -> float:
         return 60
     if any(token in selector for token in (".t-h3", ".t-body", ".t-body-b", ".t-table")):
         return 45
-    if ".t-spec" in selector:  # 스펙 표 값(12-10 대표 결정: 하한 40px)
+    if ".t-spec" in selector:  # 스펙 표 항목·값은 하한 40px
         return 40
     if any(token in selector for token in (".capsule", ".tag", ".mark")):
         return 32
@@ -163,22 +164,14 @@ def _fragment(root: Path, file_name: str) -> tuple[Path, str]:
     return path, _read_text(path)
 
 
-def _font_stack(value: str) -> str:
-    names = [part.strip().strip("\"'") for part in value.split(",") if part.strip()]
-    quoted = ['"' + name.replace('"', "") + '"' for name in names]
-    if not any(name.lower() in {"sans-serif", "serif"} for name in names):
-        quoted.append("sans-serif")
-    return ", ".join(quoted)
-
-
-def _concept_style(concept: dict[str, Any], palette: dict[str, Any]) -> str:
-    fonts = concept["fonts"]
+def _concept_style(concept: dict[str, Any], palette: dict[str, Any], chosen: dict[str, str] | None = None) -> str:
+    fonts = chosen or {role: str(concept["fonts"].get(role) or "") for role in font_catalog.ROLES}
     variables = {
         "c-bg": palette["bg"], "c-soft": palette["soft"], "c-tint": palette["tint"],
         "c-deep": palette["deep"], "c-ink": palette["ink"], "c-sub": palette["sub"],
         "c-accent": palette["accent"], "c-on-accent": palette["onAccent"],
         "c-on-deep": palette["onDeep"], "radius": f'{concept["radius"]}px',
-        "font-head": _font_stack(fonts["head"]), "font-body": _font_stack(fonts["body"]),
+        **font_catalog.css_variables(fonts),
     }
     accent_text = accent_text_color(palette)
     variables["c-accent-text"] = accent_text
@@ -255,6 +248,9 @@ def build(output_dir: Path, root: Path = ROOT) -> Path:
     palette = next((item for item in concept.get("palettes", []) if item.get("id") == plan.get("palette")), None)
     if palette is None:
         raise ValidationProblem("색 조합을 찾을 수 없습니다.")
+    chosen, font_problems = font_catalog.choose(concept["fonts"], plan.get("fonts"), font_catalog.load_catalog(root))
+    if font_problems:
+        raise ValidationProblem(font_problems[0])
     base_css = _read_text(root / "templates" / "base.css")
     custom_css_path = root / "my" / "style.css"
     custom_css = _read_text(custom_css_path) if custom_css_path.is_file() else ""
@@ -284,13 +280,14 @@ def build(output_dir: Path, root: Path = ROOT) -> Path:
         path, source = _fragment(root, meta["file"])
         _check_font_sizes(str(path), source)
         sections.append(render(source, converted))
-    font_urls = list(dict.fromkeys(concept["fonts"].get("css", [])))
-    fonts = "\n".join(f'<link rel="stylesheet" href="{escape(url, quote=True)}">' for url in font_urls)
+    fonts, faces = font_catalog.tags(chosen, font_catalog.load_catalog(root))
     # my/style.css는 컨셉 색보다 뒤에 둔다. 그래야 사용자가 정한 색 변수가 이긴다.
-    style = "\n".join(part for part in (base_css, _concept_style(concept, palette), custom_css) if part)
+    style = "\n".join(part for part in (faces, base_css, _concept_style(concept, palette, chosen), custom_css) if part)
     page = render_page(_read_text(root / "templates" / "page.html"), {"fonts": fonts, "style": style, "sections": "\n".join(sections)})
     destination = output_dir / "page.html"
     destination.write_text(page, encoding="utf-8")
+    # PC와 휴대폰 화면을 나란히 보는 미리보기. page.html을 그대로 불러온다.
+    (output_dir / "preview.html").write_text(_read_text(root / "templates" / "preview.html"), encoding="utf-8")
     _history(product_dir, plan, planned)
     return destination
 
@@ -315,6 +312,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     except (FileProblem, OSError, KeyError, TypeError, TemplateError) as exc:
         print(f"파일 오류: {exc}", file=sys.stderr)
         return 2
+    print(f"미리보기(PC·휴대폰 나란히): {destination.with_name('preview.html')}")
     print(f"완료: {destination}")
     return 0
 

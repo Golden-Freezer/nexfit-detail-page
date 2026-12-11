@@ -11,6 +11,11 @@ import sys
 from typing import Any
 import unicodedata
 
+try:
+    from .motion_rules import motion_issues
+except ImportError:
+    from motion_rules import motion_issues
+
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".svg", ".avif"}
@@ -299,6 +304,11 @@ def validate_copy(output_dir: Path, root: Path = ROOT) -> list[str]:
                 issues.append(f"{number}·{path}: {reason}")
             images.extend((f"{number}·{path}", value) for path, value in found)
     issues.extend(_image_rule_issues(images, set(user_photos), output_dir, product_dir))
+    no_motion = copy.get("noMotion", False)
+    if not isinstance(no_motion, bool):
+        issues.append("전체·noMotion: true 또는 false로 적어 주세요")
+        no_motion = False
+    issues.extend(motion_issues(images, output_dir, no_motion))
     return list(dict.fromkeys(issues))
 
 

@@ -11,11 +11,13 @@ import sys
 from typing import Any
 
 try:
+    from . import fonts as font_catalog
     from .skeleton import (
         choose_variant, evidence_allows, mixed_seed, order_sections, ranks_for,
         section_order_distance, seed_for, seeded_order, surface_issues,
     )
 except ImportError:
+    import fonts as font_catalog
     from skeleton import (
         choose_variant, evidence_allows, mixed_seed, order_sections, ranks_for,
         section_order_distance, seed_for, seeded_order, surface_issues,
@@ -329,6 +331,9 @@ def validate_plan(output_dir: Path, root: Path = ROOT) -> list[str]:
         issues.append("컨셉을 찾을 수 없습니다.")
     elif plan.get("palette") not in {row.get("id") for row in concept.get("palettes", [])}:
         issues.append("색 조합을 찾을 수 없습니다.")
+    if concept is not None:
+        # 사용자가 글꼴을 고르면 plan.json의 fonts에 적는다. 무료 글꼴 목록 밖의 글꼴은 쓰지 않는다.
+        issues.extend(font_catalog.choose(concept["fonts"], plan.get("fonts"), font_catalog.load_catalog(root))[1])
     # 조립하면 같은 회차가 기록에 남는다. 다 만든 뒤 고칠 때는 그 기록을 직전 실행으로 보지 않는다.
     history = [row for row in _history(product_dir) if row.get("run") != plan.get("run")]
     if history:

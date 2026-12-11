@@ -18,6 +18,8 @@
         page.style.transform = `scale(${scale})`;
         shell.style.width = `${860 * scale}px`;
         shell.style.height = `${page.scrollHeight * scale}px`;
+        // 미리보기(preview.html) 안에 있으면 높이를 알려 준다.
+        if (window.parent !== window) window.parent.postMessage({ nexfitHeight: Math.ceil(page.scrollHeight * scale) }, '*');
       };
       addEventListener('resize', fit, { passive: true });
       addEventListener('load', fit, { once: true });

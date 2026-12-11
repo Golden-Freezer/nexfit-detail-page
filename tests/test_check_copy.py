@@ -12,6 +12,9 @@ sys.path.insert(0, str(SOURCE_ROOT / "scripts"))
 
 import check_copy
 
+# 움직이는 WebP 머리(VP8X 칸의 움직임 표시)만 흉내 낸 시험용 바이트
+ANIMATED_WEBP = b"RIFF\x00\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x02" + bytes(32)
+
 
 class CopyCheckTests(unittest.TestCase):
     def setUp(self):
@@ -25,7 +28,8 @@ class CopyCheckTests(unittest.TestCase):
         self.metas = {row["id"]: row for row in index["templates"]}
         self.template = self.metas["hook_3step.center-bleed"]
         self.plan = {"sections": [{"template": self.template["id"], "surface": "W"}]}
-        self.copy = {"sections": [{
+        # 문구 검사 시험은 섹션 하나로 하므로 움직이는 컷 규칙은 따로 시험한다.
+        self.copy = {"noMotion": True, "sections": [{
             "template": self.template["id"],
             "slots": {"headline": "매일 쓰는 도구", "photo": "images/s01-hero.png"},
         }]}
@@ -140,6 +144,66 @@ class CopyCheckTests(unittest.TestCase):
         code, output = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn("이미 썼습니다", output)
+
+    def motion_copy(self, names):
+        row = self.plan["sections"][0]
+        self.plan = {"sections": [dict(row) for _ in names]}
+        self.copy = {"sections": [
+            {"template": self.template["id"], "slots": {"headline": "매일 쓰는 도구", "photo": f"images/{name}"}}
+            for name in names
+        ]}
+        (self.output / "images").mkdir(exist_ok=True)
+        for name in names:
+            if name.endswith(".webp"):
+                (self.output / "images" / name).write_bytes(ANIMATED_WEBP)
+        self.write_inputs([])
+
+    def test_motion_sections_are_required_by_default(self):
+        self.motion_copy(["s01.png", "s02.png", "s03.png"])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("움직이는 컷", output)
+        self.assertIn("첫 섹션", output)
+
+    def test_three_motion_sections_with_first_pass(self):
+        self.motion_copy(["s01.webp", "s02.webp", "s03.webp", "s04.png"])
+        code, output = self.run_main()
+        self.assertEqual(code, 0, output)
+
+    def test_planned_motion_names_pass_before_images_exist(self):
+        # 3단계: 파일을 만들기 전에는 경로 이름(.webp)으로 센다.
+        self.motion_copy(["s01.webp", "s02.webp", "s03.webp"])
+        for name in ("s01.webp", "s02.webp", "s03.webp"):
+            (self.output / "images" / name).unlink()
+        code, output = self.run_main()
+        self.assertEqual(code, 0, output)
+
+    def test_still_webp_and_gif_fail(self):
+        self.motion_copy(["s01.webp", "s02.webp", "s03.webp", "s04.gif"])
+        (self.output / "images" / "s02.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBPVP8 " + bytes(16))
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("GIF", output)
+        self.assertIn("움직이지 않습니다", output)
+
+    def test_too_many_motion_sections_fail(self):
+        self.motion_copy([f"s0{number}.webp" for number in range(1, 6)])
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("지금 5개", output)
+
+    def test_large_motion_file_fails(self):
+        self.motion_copy(["s01.webp", "s02.webp", "s03.webp"])
+        (self.output / "images" / "s02.webp").write_bytes(ANIMATED_WEBP + bytes(6 * 1024 * 1024))
+        code, output = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("6MB", output)
+
+    def test_user_can_turn_motion_off(self):
+        self.motion_copy(["s01.png", "s02.png", "s03.png"])
+        self.copy["noMotion"] = True
+        self.write_inputs([])
+        self.assertEqual(self.run_main()[0], 0)
 
     def test_copied_seller_photo_fails(self):
         (self.product / "photos" / "one.png").write_bytes(b"seller-photo")

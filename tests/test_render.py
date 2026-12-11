@@ -98,6 +98,34 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(code, 0, message)
         self.assertEqual(len(json.loads(history_path.read_text(encoding="utf-8"))["runs"]), 2)
 
+    def test_writes_side_by_side_preview(self):
+        code, message = self.run_main()
+        self.assertEqual(code, 0, message)
+        preview = (self.output / "preview.html").read_text(encoding="utf-8")
+        self.assertEqual(preview.count('src="page.html"'), 2)
+        self.assertIn("nexfitHeight", (self.output / "page.html").read_text(encoding="utf-8"))
+        self.assertIn("preview.html", message)
+
+    def test_concept_fonts_and_user_font_choice_are_loaded(self):
+        code, message = self.run_main()
+        self.assertEqual(code, 0, message)
+        page = (self.output / "page.html").read_text(encoding="utf-8")
+        self.assertIn("pretendard", page)
+        self.assertIn("--font-point:", page)
+        plan = json.loads((self.output / "plan.json").read_text(encoding="utf-8"))
+        plan["fonts"] = {"head": "LINE Seed Sans KR", "body": "Noto Sans KR", "point": "Oswald"}
+        (self.output / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        code, message = self.run_main()
+        self.assertEqual(code, 0, message)
+        page = (self.output / "page.html").read_text(encoding="utf-8")
+        self.assertIn('@font-face{font-family:"LINE Seed Sans KR"', page)
+        self.assertIn("family=Noto+Sans+KR", page)
+        self.assertIn("family=Oswald", page)
+        self.assertIn('--font-head:"LINE Seed Sans KR", "Pretendard", sans-serif', page)
+        plan["fonts"] = {"head": "Comic Sans MS"}
+        (self.output / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(self.run_main()[0], 1)
+
     def test_missing_required_slot_fails(self):
         data = self.read_copy()
         data["sections"][0]["slots"].pop("headline")

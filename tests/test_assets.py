@@ -80,15 +80,38 @@ class AssetTests(unittest.TestCase):
                 with self.subTest(template=item["id"], slot=name):
                     self.assertIn(name, shown)
 
-    def test_every_concept_loads_pretendard(self):
+    def test_every_concept_font_is_in_free_font_catalog(self):
+        catalog = {row["family"]: row for row in json.loads((ROOT / "templates" / "fonts.json").read_text(encoding="utf-8"))["fonts"]}
         data = json.loads((ROOT / "templates" / "concepts.json").read_text(encoding="utf-8"))
+        bodies, points = set(), set()
         for concept in data["concepts"]:
+            fonts = concept["fonts"]
             with self.subTest(concept=concept["id"]):
-                self.assertTrue(any("pretendard" in url for url in concept["fonts"]["css"]))
+                head = [name.strip() for name in fonts["head"].split(",")]
+                self.assertIn("Pretendard", head)
+                self.assertIn("head", catalog[head[0]]["roles"])
+                self.assertIn("body", catalog[fonts["body"]]["roles"])
+                self.assertIn("point", catalog[fonts["point"]]["roles"])
+                self.assertNotIn("css", fonts)
+            bodies.add(fonts["body"])
+            points.add(fonts["point"])
+        # 본문·포인트 글꼴도 컨셉마다 달라야 한다(상업 이용 무료 글꼴을 다양하게 쓴다).
+        self.assertGreaterEqual(len(bodies), 5)
+        self.assertGreaterEqual(len(points), 10)
+
+    def test_font_catalog_lists_only_free_commercial_fonts(self):
+        data = json.loads((ROOT / "templates" / "fonts.json").read_text(encoding="utf-8"))
+        for row in data["fonts"]:
+            with self.subTest(font=row["family"]):
+                self.assertEqual(row["license"], "SIL OFL 1.1")
+                self.assertTrue(row["source"].startswith("https://"))
+                links = row.get("css", []) + [face["url"] for face in row.get("faces", [])]
+                self.assertTrue(links)
+                self.assertTrue(all(url.startswith("https://") for url in links))
 
     def test_base_css_tokens_and_floors(self):
         css = (ROOT / "templates" / "base.css").read_text(encoding="utf-8")
-        expected = {"hook": 112, "display": 96, "h1": 92, "h2": 74, "h3": 62, "body": 52, "body-b": 52, "table": 45, "spec": 40, "label": 36, "caption": 36}
+        expected = {"hook": 112, "display": 96, "h1": 92, "h2": 74, "h3": 62, "body": 52, "body-b": 52, "table": 45, "spec-key": 42, "spec": 40, "label": 36, "caption": 36}
         for token, size in expected.items():
             match = re.search(rf"\.t-{re.escape(token)}\s*\{{[^}}]*font-size:\s*([0-9]+)px", css)
             self.assertIsNotNone(match, token)

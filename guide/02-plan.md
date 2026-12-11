@@ -107,6 +107,8 @@ python scripts/select_sections.py propose products/<상품> output/<상품>
    8. `avoid.concepts`는 최근 사용한 컨셉이다.
    9. 최근 결과와 같은 컨셉은 피한다.
    10. 후보 밖 컨셉은 사용자가 분명히 원할 때만 쓴다.
+   11. 글꼴은 컨셉에 정해져 있다. `templates/concepts.json`의 `fonts`가 제목(`head`)·본문(`body`)·포인트(`point`, POINT·SPEC 같은 영문과 큰 번호) 글꼴이다. 모두 `templates/fonts.json`의 상업 이용 무료 글꼴이다.
+   12. 사용자가 글꼴을 바꾸라고 할 때만 `plan.json`에 `"fonts": {"head": "Black Han Sans"}`처럼 적는다. 이름은 `templates/fonts.json`의 `family`를 그대로 쓰고, 그 글꼴의 `roles`에 있는 자리에만 쓴다.
 
 8. 색 조합을 고른다.
    1. 고른 컨셉의 `palettes` 세 개만 비교한다.

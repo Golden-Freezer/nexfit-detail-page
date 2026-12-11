@@ -60,6 +60,9 @@ class GuideTests(unittest.TestCase):
             ("05-assemble.md", "scripts/select_sections.py", "check"),
             ("05-assemble.md", "scripts/check_copy.py", "output"),
             ("05-assemble.md", "scripts/render_page.py", "output"),
+            ("04-images.md", "scripts/motion.py", "make"),
+            ("04-images.md", "scripts/check_copy.py", "output"),
+            ("05-assemble.md", "scripts/export_upload.py", "output"),
         }
         self.assertEqual(found, expected)
 

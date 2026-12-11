@@ -11,6 +11,7 @@
   --c-on-deep: #ffffff;
   --font-head: "Pretendard", sans-serif;
   --font-body: "Pretendard", sans-serif;
+  --font-point: var(--font-head);
   --radius: 24px;
   --block-gap: 64px;
   --item-gap: 48px;
@@ -58,9 +59,13 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .t-body-b { font-size: 52px; font-weight: 700; line-height: 1.7; }
 .t-table { font-size: 45px; font-weight: 400; line-height: 1.7; }
 .t-spec { font-size: 40px; font-weight: 400; line-height: 1.7; }
+/* 스펙 표 항목 이름은 내용(40px)보다 크고 굵게 둔다 */
+.t-spec-key { font-size: 42px; font-weight: 700; line-height: 1.4; }
 .t-label { font-size: 36px; font-weight: 700; line-height: 1.2; }
 .t-caption { font-size: 36px; font-weight: 500; line-height: 1.5; }
 .legal { font-size: 24px; font-weight: 400; line-height: 1.5; }
+/* 영문·숫자 포인트(POINT·SPEC 캡슐, 큰 번호)는 포인트 글꼴. 한글은 제목 글꼴로 이어진다. */
+.capsule, .t-display, .step-row::before { font-family: var(--font-point); font-variant-numeric: lining-nums; }
 .sub { color: var(--c-sub); }
 .accent, .em { color: var(--c-accent-text, var(--c-accent)); }
 .surf-D .accent, .surf-D .em, .fill-D .accent, .fill-D .em { color: var(--c-on-deep); }
@@ -164,7 +169,7 @@ body { color: var(--c-ink); font-family: var(--font-body); word-break: keep-all;
 .zone-link { width: 4px; height: 96px; margin: var(--row-gap) auto; border-left: 4px dotted var(--c-accent); }
 
 .table-card { padding: var(--card-pad); border-radius: var(--radius); background: var(--c-soft); }
-.table-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--column-gap); padding: var(--table-gap) 0; border-bottom: 2px solid color-mix(in srgb, currentColor 18%, transparent); }
+.table-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--column-gap); align-items: baseline; padding: var(--table-gap) 0; border-bottom: 2px solid color-mix(in srgb, currentColor 18%, transparent); }
 .photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--column-gap); }
 .photo-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--column-gap); }
 .compare-arrow { position: relative; }
