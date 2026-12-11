@@ -246,7 +246,24 @@ def _slot_issues(
             continue
         for field, field_def in fields.items():
             issues.extend(_slot_issues(item.get(field), field_def, f"{path}[{index}].{field}", text_args, images))
+    issues.extend(_row_issues(value, definition, path))
     return issues
+
+
+def _row_issues(value: list[Any], definition: dict[str, Any], path: str) -> list[tuple[str, str]]:
+    """rowChars가 있는 목록은 한 줄에 나란히 놓이는 칩이다. 이름 폭과 칩마다의 여백(itemPad)을 합쳐 본다."""
+    row_chars = definition.get("rowChars")
+    if not isinstance(row_chars, (int, float)):
+        return []
+    chips = [item for item in value if isinstance(item, dict)]
+    texts = [name for name, field in definition.get("fields", {}).items() if field.get("type") == "text"]
+    names = [item[name].strip() for item in chips for name in texts if isinstance(item.get(name), str)]
+    used = round(sum(_line_width(name) for name in names), 1)
+    room = row_chars - float(definition.get("itemPad", 0)) * len(chips)
+    if used <= room:
+        return []
+    return [(path, f"칩 {len(chips)}개 이름을 합친 폭(한글 약 {used:g}자)이 한 줄(한글 약 {int(room)}자)을 넘어 "
+                   "마지막 칩이 다음 줄로 떨어집니다. 이름을 두세 글자로 줄여 주세요")]
 
 
 def validate_copy(output_dir: Path, root: Path = ROOT) -> list[str]:

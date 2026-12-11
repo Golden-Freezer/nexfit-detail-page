@@ -80,6 +80,20 @@ class AssetTests(unittest.TestCase):
                 with self.subTest(template=item["id"], slot=name):
                     self.assertIn(name, shown)
 
+    def test_point_chip_rows_have_measured_row_width(self):
+        # POINT 옆 칩 줄은 한 줄 폭(rowChars)과 칩 여백(itemPad)을 재 둬야 문구 검사가 줄 넘김을 막는다.
+        data = json.loads((ROOT / "templates" / "index.json").read_text(encoding="utf-8"))
+        rows = 0
+        for item in data["templates"]:
+            source = (ROOT / "templates" / item["file"]).read_text(encoding="utf-8")
+            for name in re.findall(r'class="point-kicker[^"]*">.*?{{#([A-Za-z0-9_]+)}}', source):
+                with self.subTest(template=item["id"], slot=name):
+                    slot = item["slots"][name]
+                    self.assertGreater(slot["rowChars"], slot["itemPad"] * slot["max"])
+                    self.assertGreater(slot["itemPad"], 0)
+                    rows += 1
+        self.assertEqual(rows, 4)
+
     def test_every_concept_font_is_in_free_font_catalog(self):
         catalog = {row["family"]: row for row in json.loads((ROOT / "templates" / "fonts.json").read_text(encoding="utf-8"))["fonts"]}
         data = json.loads((ROOT / "templates" / "concepts.json").read_text(encoding="utf-8"))

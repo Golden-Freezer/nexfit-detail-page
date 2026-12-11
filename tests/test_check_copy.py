@@ -123,6 +123,26 @@ class CopyCheckTests(unittest.TestCase):
         self.write_inputs([])
         self.assertEqual(self.run_main()[0], 1)
 
+    def point_chips(self, names):
+        meta = self.metas["point_div.scene-band"]
+        self.plan = {"sections": [{"template": meta["id"], "surface": meta["surfaces"][0]}]}
+        self.copy = {"noMotion": True, "sections": [{"template": meta["id"], "slots": {
+            "progress": [{"name": name} for name in names],
+            "headline": "따뜻한 발", "photo": "images/s01-scene.png",
+        }}]}
+        self.write_inputs([])
+        return self.run_main()
+
+    def test_point_chips_wider_than_one_row_fail(self):
+        # 칩 하나하나는 4자 상한 안이지만 POINT 옆 한 줄에 다 들어가지 않는다.
+        code, output = self.point_chips(["파일조직", "골지밴드", "보강편직"])
+        self.assertEqual(code, 1)
+        self.assertIn("다음 줄로 떨어집니다", output)
+
+    def test_point_chips_that_fit_one_row_pass(self):
+        self.assertEqual(self.point_chips(["파일", "골지", "보강편"])[0], 0)
+        self.assertEqual(self.point_chips(["파일조직", "골지밴드"])[0], 0)
+
     def test_seller_photo_used_directly_fails(self):
         self.copy["sections"][0]["slots"]["photo"] = "photos/one.png"
         self.write_inputs([])
