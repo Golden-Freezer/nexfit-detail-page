@@ -3,5 +3,6 @@ products/*
 !products/_example/
 *.zip
 .env*
+!.env.example
 __pycache__/
 dev/_out/

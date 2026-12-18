@@ -95,6 +95,22 @@ class GuideTests(unittest.TestCase):
         for name in GUIDES:
             self.assertIn(f"guide/{name}", agents)
 
+    def test_ip_check_guide_commands_and_json_examples(self):
+        path = ROOT / "guide" / "ip-check.md"
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding="utf-8")
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("guide/ip-check.md", agents)
+        ip_cmds = re.findall(r"python\s+(ip/[A-Za-z0-9_./-]+\.py)", text)
+        self.assertGreater(len(ip_cmds), 0)
+        for script_rel in ip_cmds:
+            self.assertTrue((ROOT / Path(script_rel)).is_file(), script_rel)
+        blocks = JSON_BLOCK_RE.findall(text)
+        self.assertGreater(len(blocks), 0)
+        for idx, block in enumerate(blocks, 1):
+            with self.subTest(example=idx):
+                json.loads(block)
+
 
 if __name__ == "__main__":
     unittest.main()
