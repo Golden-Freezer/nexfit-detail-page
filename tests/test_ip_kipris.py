@@ -286,5 +286,21 @@ class KiprisTests(unittest.TestCase):
         self.assertEqual(ctx.exception.category, "크기 초과")
 
 
+
+class InternationalDesignTests(unittest.TestCase):
+    def test_international_design_without_application_number_is_kept(self):
+        raw = {"applicationNumber": "", "internationalRegisterNumber": "DM/123456", "articleName": "의자", "applicationStatus": "등록"}
+        item = kipris.normalize_item("design", raw)
+        self.assertEqual(item["applicationNumber"], "INT-DM/123456")
+        self.assertEqual(item["idSource"], "internationalRegisterNumber")
+        self.assertEqual(item["status"], "registered")
+
+    def test_international_design_number_is_appended(self):
+        raw = {"internationalRegisterNumber": "DM/224211", "designNumber": "3", "applicationStatus": "등록"}
+        self.assertEqual(kipris.normalize_item("design", raw)["applicationNumber"], "INT-DM/224211-3")
+
+    def test_item_without_any_number_is_dropped(self):
+        self.assertIsNone(kipris.normalize_item("design", {"articleName": "의자"}))
+
 if __name__ == "__main__":
     unittest.main()

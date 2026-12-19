@@ -235,10 +235,22 @@ def _pick(raw: dict[str, str], keys: tuple[str, ...]) -> str:
 
 def normalize_item(kind: str, raw: dict[str, str]) -> dict[str, str] | None:
     app_no = raw.get("applicationNumber", "").strip()
+    id_source = "applicationNumber"
+    if not app_no:
+        # 국제등록(헤이그) 디자인·상표는 국내 출원번호가 비어 있다. 국제등록번호나 등록번호로 대신 가린다.
+        for key in ("internationalRegisterNumber", "internationalRegistrationNumber", "registrationNumber"):
+            val = raw.get(key, "").strip()
+            if val:
+                app_no, id_source = f"INT-{val}" if key.startswith("international") else f"REG-{val}", key
+                # 국제등록 하나에 디자인이 여러 개 묶일 수 있어 디자인 일련번호까지 붙인다.
+                design_no = raw.get("designNumber", "").strip()
+                if key.startswith("international") and design_no:
+                    app_no = f"{app_no}-{design_no}"
+                break
     if not app_no or kind not in ITEM_SPECS:
         return None
     status_key, fields = ITEM_SPECS[kind]
-    out = {"applicationNumber": app_no}
+    out = {"applicationNumber": app_no, "idSource": id_source}
     for dest, sources in fields:
         out[dest] = _pick(raw, sources)
     out["status"] = status_kind(out.get(status_key, ""))
